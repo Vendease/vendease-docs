@@ -1,0 +1,100 @@
+site_name: Vendease Engineering Handover
+site_description: Handover-quality documentation for every Vendease backend, integration, and Odoo customisation. Designed so a new engineer can read one project's section and contribute to it without further onboarding.
+site_url: https://vendease.github.io/vendease-docs/
+repo_url: https://github.com/Vendease/vendease-docs
+repo_name: Vendease/vendease-docs
+edit_uri: edit/main/
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.action.edit
+    - content.tabs.link
+  icon:
+    repo: fontawesome/brands/github
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+plugins:
+  - search
+  - awesome-pages
+
+nav:
+  - Home: index.md
+  - Discover Fresh:
+      - Odoo (custom addons): Odoo/PROJECT_OVERVIEW.md
+      - Odoo runbook: Odoo/RUNBOOK.md
+      - discover_fresh (bot prototype): discover_fresh/PROJECT_OVERVIEW.md
+      - Discover Fresh BNPL roadmap: discover_fresh/TIMELINE.md
+  - Procurement:
+      - e-procurement-v2 (Express): e-procurement-v2/PROJECT_OVERVIEW.md
+      - procurement-integration-backend (NestJS): procurement-integration-backend/PROJECT_OVERVIEW.md
+  - Inventory & Warehouse:
+      - Inventory-backend (IMS): Inventory-backend/PROJECT_OVERVIEW.md
+      - wms (Warehouse Management Service): wms/PROJECT_OVERVIEW.md
+  - Payments & Integration:
+      - vendease-payments-backend: vendease-payments-backend/PROJECT_OVERVIEW.md
+      - vendease-integration-server: vendease-integration-server/PROJECT_OVERVIEW.md
+  - Core Platform:
+      - core-services: core-services/PROJECT_OVERVIEW.md
+  - Odoo Tenant Tree:
+      - vendease-odoo: vendease-odoo/PROJECT_OVERVIEW.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Vendease
+  generator: false
+
+copyright: Copyright &copy; Vendease. Internal handover documentation.

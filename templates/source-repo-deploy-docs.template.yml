@@ -1,0 +1,90 @@
+# Copy this file into another source repo as `.github/workflows/deploy-docs.yml`.
+# Then update the `PROJECT_DIR` env var below to match that repo's folder name in
+# the handover site (e.g. "Odoo", "wms", "vendease-payments-backend").
+#
+# Required org-level secret: HANDOVER_DOCS_TOKEN
+#   A fine-grained PAT (or App token) with Contents: read/write on
+#   Vendease/vendease-docs only. Created once, shared across every source repo.
+#
+# What this does, on every push to `staging`:
+#   1. Checks out this source repo at the staging commit.
+#   2. Clones Vendease/vendease-docs (main branch) using HANDOVER_DOCS_TOKEN.
+#   3. Replaces vendease-docs/<PROJECT_DIR>/ with this repo's docs/ contents.
+#   4. Commits and pushes to Vendease/vendease-docs main if anything changed.
+#   5. The push triggers Vendease/vendease-docs's deploy.yml, which rebuilds
+#      and publishes the MkDocs site to GitHub Pages.
+
+name: Sync docs to handover site
+
+on:
+  push:
+    branches:
+      - staging
+    paths:
+      - "docs/**"
+      - ".github/workflows/deploy-docs.yml"
+  workflow_dispatch:
+
+env:
+  # Folder name in vendease-docs/ that owns this source repo's section.
+  # Must match exactly (case-sensitive). See nav: in vendease-docs/mkdocs.yml.
+  PROJECT_DIR: REPLACE_ME
+
+  HANDOVER_REPO: Vendease/vendease-docs
+  HANDOVER_BRANCH: main
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sanity check PROJECT_DIR
+        run: |
+          if [ "${PROJECT_DIR}" = "REPLACE_ME" ]; then
+            echo "::error::PROJECT_DIR is unset. Edit .github/workflows/deploy-docs.yml and replace REPLACE_ME with this repo's folder name in the handover site."
+            exit 1
+          fi
+
+      - name: Checkout source repo (staging)
+        uses: actions/checkout@v4
+        with:
+          path: source
+
+      - name: Verify source repo has docs/
+        run: |
+          if [ ! -d "source/docs" ]; then
+            echo "::error::source/docs does not exist. Create a docs/ folder on the staging branch (containing at least PROJECT_OVERVIEW.md) before this workflow can run."
+            exit 1
+          fi
+
+      - name: Checkout handover host repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.HANDOVER_REPO }}
+          token: ${{ secrets.HANDOVER_DOCS_TOKEN }}
+          path: handover
+          ref: ${{ env.HANDOVER_BRANCH }}
+
+      - name: Replace project section
+        run: |
+          set -euo pipefail
+          target="handover/${PROJECT_DIR}"
+          rm -rf "$target"
+          mkdir -p "$target"
+          cp -R source/docs/. "$target"/
+
+      - name: Configure Git
+        run: |
+          git -C handover config user.name "vendease-docs-sync[bot]"
+          git -C handover config user.email "docs-sync@vendease.com"
+
+      - name: Commit and push if changed
+        run: |
+          set -euo pipefail
+          cd handover
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No documentation changes to publish."
+            exit 0
+          fi
+          git add "${PROJECT_DIR}"
+          git commit -m "docs(${PROJECT_DIR}): sync from ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}"
+          git push origin ${{ env.HANDOVER_BRANCH }}
